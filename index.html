@@ -3,29 +3,35 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#e7eee6;--grid:#bcd0c1;--ink:#14233b;--pen:#d12f26;--stamp:#4b3f9e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--paper:#101d30;--grid:#263c55;--ink:#e3eee6;--pen:#ff7468;--stamp:#b4a9ff;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:640px;margin:auto;padding:18px}h1{font-size:1.1rem;margin:0}h2{font-size:1.1rem;margin:28px 0 6px}
+:root{--bg:#f3f0ff;--fg:#1b1240;--card:#fff;--tank:#ded7ff;--water:#5b3df5;--up:#c2410c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0926;--fg:#f1eeff;--card:#1b1442;--tank:#221955;--water:#6d52ff;--up:#e06a1f;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:16px}h1{font-size:1.2rem;margin:0}h2{font-size:1.1rem;margin:26px 0 8px}
 header,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-button,select{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--ink);padding:8px 14px;cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
-#big{font-size:clamp(4.5rem,27vw,10rem);font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:20px}
-#unit{font-size:1.4rem;font-weight:800}#status{min-height:3em}
-.tape{border-block:2px solid var(--ink);margin:0 -18px}canvas{display:block;width:100%;height:190px}
-#go{width:100%;background:var(--ink);color:var(--paper);font-size:1.3rem;font-weight:800;padding:16px;margin:16px 0 8px}
-dl{display:grid;grid-template-columns:1fr 1fr;margin:14px 0}dl div{padding:8px 0;border-bottom:1px solid var(--grid)}dd{margin:0;font-size:1.5rem;font-weight:800}
-#stamp{display:inline-block;border:4px double var(--stamp);color:var(--stamp);padding:6px 16px;transform:rotate(-5deg);font-size:1.8rem;font-weight:800}
-#stamp.hit{animation:hit .35s ease-out}@keyframes hit{from{transform:rotate(-5deg) scale(1.8);opacity:0}}
-@media(prefers-reduced-motion:reduce){#stamp.hit{animation:none}}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td{padding:7px 4px;border-bottom:1px solid var(--grid)}
+button,select{font:inherit;color:inherit;background:var(--card);border:0;border-radius:99px;padding:9px 16px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--up)}
+.tank{position:relative;height:420px;border-radius:200px 200px 32px 32px;background:var(--tank);overflow:hidden;margin:14px 0;isolation:isolate}
+#water{position:absolute;inset:auto 0 0;height:6%;background:var(--water);transition:height .7s cubic-bezier(.3,1.4,.5,1);z-index:-1}
+#water svg{position:absolute;bottom:calc(100% - 1px);width:200%;height:22px;fill:var(--water);animation:w 3s linear infinite}
+@keyframes w{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){#water svg{animation:none}#water{transition:none}}
+.up #water,.up #water svg{background-color:var(--up);fill:var(--up)}.up #water svg{background:none}
+.read{position:absolute;inset:78px 0 auto;text-align:center}
+.pill{display:inline-block;background:var(--card);border-radius:28px;padding:8px 24px;min-width:200px}
+#big{display:block;font-size:4.6rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.mark{position:absolute;left:0;right:0;border-top:2px dashed #8d80c9;font-size:.75rem;text-align:right;padding-right:12px}
+.mark span{background:var(--card);padding:1px 8px;border-radius:9px}
+#status{text-align:center;min-height:3em;margin:0 0 8px}
+#go{width:100%;background:var(--fg);color:var(--bg);font-size:1.3rem;font-weight:800;padding:17px;margin-bottom:12px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dl div{background:var(--card);border-radius:22px;padding:12px 16px}dd{margin:0;font-size:1.35rem;font-weight:800}
+#stamp{font-size:2rem;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td{padding:8px 3px;border-bottom:1px solid var(--tank)}
 </style></head><body><main>
 <header><h1>Linepen</h1><div class="row"><button id="u">Show kbps</button><button id="inst" hidden>Install app</button></div></header>
-<div id="big" aria-live="off">0.0</div><div id="unit">Mbps</div>
-<p id="status" role="status">Press start and the pen will draw your speed.</p>
-<div class="tape"><canvas id="c" aria-label="Live speed trace"></canvas></div>
+<div class="tank" id="tank"><div class="mark" style="bottom:14%"><span>Chat</span></div><div class="mark" style="bottom:32%"><span>Video</span></div><div class="mark" style="bottom:45%"><span>HD video</span></div><div class="mark" style="bottom:62%"><span>Very fast</span></div><div id="water"><svg viewBox="0 0 800 22" preserveAspectRatio="none"><path d="M0 11Q50 0 100 11T200 11T300 11T400 11T500 11T600 11T700 11T800 11V22H0Z"/></svg></div>
+<div class="read"><div class="pill"><span id="big">0.0</span><b id="unit">Mbps</b></div></div></div>
+<p id="status" role="status">Tap start to fill the tank.</p>
 <button id="go">Start test</button>
-<div class="row"><label for="mode">Test size</label><select id="mode"><option value="light">Light, up to about 8 MB</option><option value="full">Full, up to about 100 MB</option></select></div>
+<div class="row"><label for="mode">Test size</label><select id="mode"><option value="light">Light, saves data (up to 12 MB)</option><option value="full">Full, more accurate (up to 100 MB)</option></select></div>
 <dl><div><dt>Download</dt><dd id="d">–</dd></div><div><dt>Upload</dt><dd id="up">–</dd></div><div><dt>Ping</dt><dd id="p">–</dd></div><div><dt>Jitter</dt><dd id="j">–</dd></div></dl>
 <h2>Your network</h2><div id="stamp">Not checked</div><p id="note"></p>
 <div class="row"><label for="tag">What your status bar shows</label><select id="tag"><option value="">Not set</option><option>2G</option><option>3G</option><option>4G</option><option>5G</option><option>Wi-Fi</option></select></div>
@@ -33,16 +39,12 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td{padding:7px 4px;bor
 <p><small>Tests use your data and run against Cloudflare’s servers.</small></p>
 </main><script>
 const $=i=>document.getElementById(i),B='https://speed.cloudflare.com/';
-let kb=false,ctl=null,pts=[],last={},now=0,hist=[],armed=false;
+let kb=false,ctl=null,last={},now=0,hist=[],armed=false;
 try{hist=JSON.parse(localStorage.lp||'[]')}catch(e){}
 const fmt=m=>m==null?'–':kb?Math.round(m*1000).toLocaleString():m.toFixed(m<10?2:1);
 const unit=()=>kb?'kbps':'Mbps';
-function draw(){const c=$('c'),r=devicePixelRatio||1,w=c.clientWidth,h=190,x=c.getContext('2d'),s=getComputedStyle(document.documentElement);
-c.width=w*r;c.height=h*r;x.scale(r,r);x.strokeStyle=s.getPropertyValue('--grid');x.lineWidth=1;x.beginPath();
-for(let i=0;i<w;i+=19){x.moveTo(i,0);x.lineTo(i,h)}for(let i=0;i<=h;i+=19){x.moveTo(0,i);x.lineTo(w,i)}x.stroke();
-const max=Math.max(1,...pts)*1.2,step=Math.min(6,w/Math.max(1,pts.length));x.strokeStyle=x.fillStyle=s.getPropertyValue('--pen');x.lineWidth=2.5;x.lineJoin='round';x.beginPath();
-let X=0,Y=h-4;x.moveTo(X,Y);pts.forEach((v,i)=>{X=(i+1)*step;Y=h-4-v/max*(h-12);x.lineTo(X,Y)});x.stroke();x.beginPath();x.arc(Math.max(5,Math.min(X,w-5)),Y,5,0,7);x.fill()}
-function show(v){now=v;$('big').textContent=fmt(v);$('unit').textContent=unit()}
+function draw(){const h=now>0?Math.max(6,Math.min(72,22+18*Math.log10(now))):6;$('water').style.height=h+'%'}
+function show(v){now=v;$('big').textContent=fmt(v);$('unit').textContent=unit();draw()}
 function render(){show(now);$('u').textContent='Show '+(kb?'Mbps':'kbps');
 for(const[k,id]of[['d','d'],['up','up']])$(id).textContent=last[k]==null?'–':fmt(last[k])+' '+unit();
 $('p').textContent=last.p==null?'–':last.p+' ms';$('j').textContent=last.j==null?'–':last.j+' ms';
@@ -56,26 +58,37 @@ if(!navigator.onLine){big='Offline';msg='Turn on mobile data or Wi-Fi, then test
 $('stamp').textContent=big;$('note').textContent=msg}
 async function ping(sig){const a=[];for(let i=0;i<7;i++){const s=performance.now();const r=await fetch(B+'__down?bytes=0&r='+Math.random(),{cache:'no-store',signal:sig});await r.arrayBuffer();a.push(performance.now()-s)}
 a.shift();let j=0;for(let i=1;i<a.length;i++)j+=Math.abs(a[i]-a[i-1]);last.j=Math.round(j/(a.length-1));a.sort((x,y)=>x-y);last.p=Math.round(a[3])}
-async function flow(dir,sec,cap,outer){const c=new AbortController,stop=()=>c.abort();outer.addEventListener('abort',stop);
-let bytes=0,asked=0,prev=0,pt=performance.now();const t0=pt,timer=setTimeout(stop,sec*1000);
-const tick=setInterval(()=>{const t=performance.now(),v=(bytes-prev)*8/(t-pt)/1000;prev=bytes;pt=t;pts.push(v);show((bytes*8/(t-t0))/1000);draw()},250);
-async function down(){while(asked<cap&&!c.signal.aborted){const n=Math.min(cap-asked,cap/4);asked+=n;const r=await fetch(B+'__down?bytes='+n+'&r='+Math.random(),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('server');const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;bytes+=value.length}}}
-async function upl(){let n=32768;while(asked<cap&&!c.signal.aborted){asked+=n;const s=performance.now();const r=await fetch(B+'__up',{method:'POST',body:'0'.repeat(n),signal:c.signal});if(!r.ok)throw Error('server');bytes+=n;if(performance.now()-s<800)n=Math.min(n*2,2097152)}}
-try{await Promise.all([1,2,3].map(dir=='d'?down:upl))}catch(e){if(!c.signal.aborted)throw e}finally{clearTimeout(timer);clearInterval(tick);stop();outer.removeEventListener('abort',stop)}
-if(outer.aborted)throw Error('stopped');return bytes?bytes*8/(performance.now()-t0)/1000:null}
+async function down(sec,cap,outer){const c=new AbortController,stop=()=>c.abort();outer.addEventListener('abort',stop);
+let bytes=0,done=false,err;const t0=performance.now(),hs=[[t0,0]];let base=null,end=t0;
+const tick=setInterval(()=>{const t=performance.now();hs.push([t,bytes]);if(!base&&t-t0>=3000)base=[t,bytes];
+const old=hs.find(x=>t-x[0]<=2500)||hs[0];if(t>old[0])show((bytes-old[1])*8/(t-old[0])/1000);if(t-t0>=sec*1000)stop()},500);
+async function one(){while(!c.signal.aborted&&bytes<cap){const r=await fetch(B+'__down?bytes='+Math.ceil(cap/8)+'&r='+Math.random(),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('server '+r.status);const rd=r.body.getReader();
+for(;;){const x=await rd.read();if(x.done)break;bytes+=x.value.length;end=performance.now();if(bytes>=cap){stop();break}}}}
+try{await Promise.all([1,2,3,4].map(one))}catch(e){if(!c.signal.aborted)err=e}finally{clearInterval(tick);stop();outer.removeEventListener('abort',stop)}
+if(outer.aborted)throw Error('stopped');if(err&&!bytes)throw err;if(!bytes)return null;
+const t=c.signal.aborted&&bytes<cap?performance.now():end;
+if(base&&t-base[0]>2000)return(bytes-base[1])*8/(t-base[0])/1000;return bytes*8/(t-t0)/1000}
+async function upload(sec,cap,outer){let n=16384,sent=0,good=[];const t0=performance.now();
+while(sent<cap&&(performance.now()-t0<sec*1000||!good.length)){const c=new AbortController,stop=()=>c.abort();outer.addEventListener('abort',stop);const timer=setTimeout(stop,25000);
+const s=performance.now();try{const r=await fetch(B+'__up?r='+Math.random(),{method:'POST',body:'0'.repeat(n),signal:c.signal});if(!r.ok)throw Error('server '+r.status);await r.text()}
+catch(e){if(outer.aborted)throw Error('stopped');if(good.length)break;return null}finally{clearTimeout(timer);outer.removeEventListener('abort',stop)}
+const ms=performance.now()-s,net=Math.max(ms-(last.p||0),ms*.3);sent+=n;good.push([n,net]);show(n*8/net/1000);
+n=Math.round(Math.max(16384,Math.min(4194304,n*Math.min(4,1500/ms))))}
+const u=good.length>2?good.slice(1):good;return u.reduce((a,x)=>a+x[0],0)*8/u.reduce((a,x)=>a+x[1],0)/1000}
 const verdict=m=>m==null?'Too slow to measure.':m<1?'Good for chat and light pages.':m<5?'Fine for browsing and standard video.':m<25?'Good for HD video and video calls.':'Very fast. Large downloads are comfortable.';
-$('go').onclick=async()=>{if(ctl){ctl.abort();return}ctl=new AbortController;const s=ctl.signal,f=$('mode').value=='full';pts=[];last={};show(0);render();$('go').textContent='Stop test';
+$('go').onclick=async()=>{if(ctl){ctl.abort();return}ctl=new AbortController;const s=ctl.signal,f=$('mode').value=='full';last={};$('tank').classList.remove('up');show(0);render();$('go').textContent='Stop test';
 try{$('status').textContent='Checking response time…';await ping(s);render();
-$('status').textContent='Downloading…';last.d=await flow('d',f?10:8,f?8e7:6e6,s);render();pts.push(0);
-$('status').textContent='Uploading…';last.up=await flow('u',f?8:7,f?2e7:2e6,s);
-show(last.d||0);$('status').textContent=verdict(last.d);
+$('status').textContent='Measuring download. Give it a few seconds to settle.';last.d=await down(f?15:12,f?8e7:1e7,s);render();
+$('tank').classList.add('up');show(0);$('status').textContent='Measuring upload…';last.up=await upload(f?12:9,f?2e7:2e6,s);render();
+$('tank').classList.remove('up');
+show(last.d||0);$('status').textContent=verdict(last.d)+(last.up==null?' Upload couldn’t be measured this time.':'');
 hist.unshift({t:new Date().toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),net:$('tag').value,...last});hist=hist.slice(0,20);try{localStorage.lp=JSON.stringify(hist)}catch(e){}
-$('stamp').classList.remove('hit');void $('stamp').offsetWidth;$('stamp').classList.add('hit')}
+}
 catch(e){$('status').textContent=s.aborted?'Test stopped.':'The test couldn’t reach the server. Check your connection and try again.'}
 ctl=null;$('go').textContent='Test again';render()};
 $('u').onclick=()=>{kb=!kb;render()};$('tag').onchange=net;
 $('clr').onclick=()=>{if(!armed){armed=true;$('clr').textContent='Tap again to clear';return}armed=false;hist=[];try{delete localStorage.lp}catch(e){}$('clr').textContent='Clear history';render()};
 let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('inst').hidden=false});$('inst').onclick=()=>{ev.prompt();$('inst').hidden=true};
-addEventListener('online',net);addEventListener('offline',net);navigator.connection&&navigator.connection.addEventListener('change',net);addEventListener('resize',draw);
+addEventListener('online',net);addEventListener('offline',net);navigator.connection&&navigator.connection.addEventListener('change',net);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');net();render();
 </script></body></html>
